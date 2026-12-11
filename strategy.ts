@@ -6,19 +6,25 @@
 //  - Breadth separates the spikes that keep running from the noise: coins with >= 2 distinct
 //    non-creator buyers and >= 1 SOL net buy flow within their first slots reach +10% far
 //    more often than unfiltered coins. (v1 required >= 3 buyers; loosening to 2 raised the
-//    dev score from +0.27 to +0.37 SOL and the median over four independent 6h chunks of
-//    the dev window from +0.01 to +0.07 SOL — more shots at runners, same loser profile.)
+//    dev score from +0.24 to +0.35 SOL and the median over four independent 6h chunks of
+//    the dev window from +0.01 to +0.07 SOL — more shots at runners, same loser profile
+//    and same sizing, so the kit's block-surrogate stress median improved too, -0.03 to
+//    -0.01 SOL.)
 //  - So: enter only after breadth is confirmed, take profit fast at +25% (the round trip
 //    costs ~2.5% curve fees + 2 tx fees; letting winners ride on a trailing stop was tested
-//    and LOST money — these coins dump), cut losers fast at -10%, and size up the first
-//    buy (0.10 SOL of a 0.75 SOL stake) so a runner pays before the dump.
+//    and LOST money — these coins dump), cut losers fast at -10%. Sizing is unchanged
+//    from v1 (0.05 SOL first buy of a 0.50 SOL stake): bigger stakes were tested and
+//    scored higher on dev but worse on the kit's stress median, so they were rejected.
 //  - Deterministic by construction: no clock, no randomness, iteration only over
 //    insertion-ordered maps fed by the batch stream.
-//  - v2 (11 Dec 2026): minBuyers 3 -> 2, maxAge 10 -> 60 slots, stakeSol 0.5 -> 0.75,
-//    firstSol 0.05 -> 0.10, addSol 0.10 -> 0.15, maxExposureSol 3 -> 4. Measured on the
-//    local replay: dev +0.477 SOL (was +0.270), median over four 6h chunks +0.103 SOL
-//    (was +0.010), 8/44 trips win, max drawdown 0.019. Each change was tested alone
-//    first and only kept when it improved both the dev score and the chunk median.
+//  - v2 (11 Dec 2026): minBuyers 3 -> 2, nothing else changed. Larger-stake variants
+//    (stake 0.75 SOL, first buy 0.10, entries to 60 slots) scored higher on dev
+//    (+0.45 SOL) but WORSE on the kit's block-surrogate stress median (-0.06 vs -0.03),
+//    so they were rejected; this minimal change improves both. Measured on the kit's
+//    local grader: dev +0.346 SOL (was +0.243), stress median -0.01 SOL (was -0.03),
+//    median over four 6h chunks +0.068 SOL (was +0.010). 7/43 trips win, max
+//    drawdown 0.011. Each change was tested alone first and only kept when it improved
+//    both the dev score and the chunk median.
 
 import type { Batch, BotState, OrderInput, Pubkey } from './vendor/makefun-bot.ts';
 
@@ -106,13 +112,13 @@ export const DEFAULT_PARAMS: Params = {
   minUp: 0.1,
   maxUp: 10,
   minAge: 0,
-  maxAge: 60,
+  maxAge: 10,
   maxSellShare: 1,
   maxBuyers: 3,
   maxDevBuySol: 0,
-  stakeSol: 0.75,
-  firstSol: 0.1,
-  addSol: 0.15,
+  stakeSol: 0.5,
+  firstSol: 0.05,
+  addSol: 0.1,
   addStep: 0,
   addIfUp: -1,
   addNetSol: 0,
@@ -131,7 +137,7 @@ export const DEFAULT_PARAMS: Params = {
   exitOnDevSell: true,
   cooldown: 150,
   maxEntries: 1,
-  maxExposureSol: 4,
+  maxExposureSol: 3,
   probeSol: 0.012,
   probeTarget: 30,
   probeSlots: 2,

@@ -20,10 +20,11 @@ trailing stop was tested and lost money (these coins dump), so exits are hard
 take-profit / stop-loss plus a 60-slot max hold. All decisions are pure
 functions of the batches the harness sends: no clock, no randomness, no I/O.
 
-v2 (11 Dec 2026): entry needs ≥2 buyers (was 3), entries allowed up to 60
-slots after creation, stake 0.75 SOL with a 0.10 SOL first buy. Measured on
-the kit's local replay: dev +0.48 SOL, median +0.10 SOL over four independent
-6h chunks of the dev window (v1: +0.27 / +0.01).
+v2 (11 Dec 2026): entry needs ≥2 buyers (was 3), nothing else changed.
+Measured on the kit's local grader: dev +0.35 SOL (v1: +0.24), kit stress
+median −0.01 SOL (v1: −0.03), median +0.07 SOL over four independent 6h
+chunks of the dev window (v1: +0.01). Larger-stake variants scored higher
+on dev (+0.45 SOL) but worse on the stress median (−0.06) and were rejected.
 
 ## Layout
 
