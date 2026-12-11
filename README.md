@@ -12,12 +12,18 @@ bonding-curve events.
 ## Strategy
 
 Most new Pump.fun coins spike hard in their first minutes and then dump, so
-the bot only buys after early breadth is confirmed (several distinct buyers,
-growing real SOL reserves, no creator sell), takes profit fast — a round trip
-costs ~2.5% in curve fees plus two transaction fees — cuts losers fast, and
-lets the rare runner ride on a trailing stop while its real SOL keeps growing
-toward migration. All decisions are pure functions of the batches the harness
-sends: no clock, no randomness, no I/O.
+the bot only buys after early breadth is confirmed (at least 2 distinct
+non-creator buyers, net buy flow, growing real SOL reserves, no creator sell),
+takes profit fast at +25% — a round trip costs ~2.5% in curve fees plus two
+transaction fees — and cuts losers fast at −10%. Letting winners ride on a
+trailing stop was tested and lost money (these coins dump), so exits are hard
+take-profit / stop-loss plus a 60-slot max hold. All decisions are pure
+functions of the batches the harness sends: no clock, no randomness, no I/O.
+
+v2 (11 Dec 2026): entry needs ≥2 buyers (was 3), entries allowed up to 60
+slots after creation, stake 0.75 SOL with a 0.10 SOL first buy. Measured on
+the kit's local replay: dev +0.48 SOL, median +0.10 SOL over four independent
+6h chunks of the dev window (v1: +0.27 / +0.01).
 
 ## Layout
 

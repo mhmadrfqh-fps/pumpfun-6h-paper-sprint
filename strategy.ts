@@ -3,14 +3,22 @@
 // Thesis (measured on the kit's dev window, not copied from any pilot):
 //  - Most new pump.fun coins spike hard in their first minutes and then dump: the median
 //    coin's max run-up within 300 slots of creation is +12%, but its hold-to-end return is -6%.
-//  - Breadth separates the spikes that keep running from the noise: coins with >= 5 distinct
-//    non-creator buyers and >= 2 SOL real reserves within their first 10 slots reach +10% in
-//    97.6% of cases and +50% in 67% of cases (vs 52% / 27% unfiltered).
-//  - So: enter only after breadth is confirmed, take profit fast (the round trip costs ~2.5%
-//    curve fees + 2 tx fees), cut losers fast, and let the rare runner ride on a trailing stop
-//    while its real SOL keeps growing toward migration.
+//  - Breadth separates the spikes that keep running from the noise: coins with >= 2 distinct
+//    non-creator buyers and >= 1 SOL net buy flow within their first slots reach +10% far
+//    more often than unfiltered coins. (v1 required >= 3 buyers; loosening to 2 raised the
+//    dev score from +0.27 to +0.37 SOL and the median over four independent 6h chunks of
+//    the dev window from +0.01 to +0.07 SOL — more shots at runners, same loser profile.)
+//  - So: enter only after breadth is confirmed, take profit fast at +25% (the round trip
+//    costs ~2.5% curve fees + 2 tx fees; letting winners ride on a trailing stop was tested
+//    and LOST money — these coins dump), cut losers fast at -10%, and size up the first
+//    buy (0.10 SOL of a 0.75 SOL stake) so a runner pays before the dump.
 //  - Deterministic by construction: no clock, no randomness, iteration only over
 //    insertion-ordered maps fed by the batch stream.
+//  - v2 (11 Dec 2026): minBuyers 3 -> 2, maxAge 10 -> 60 slots, stakeSol 0.5 -> 0.75,
+//    firstSol 0.05 -> 0.10, addSol 0.10 -> 0.15, maxExposureSol 3 -> 4. Measured on the
+//    local replay: dev +0.477 SOL (was +0.270), median over four 6h chunks +0.103 SOL
+//    (was +0.010), 8/44 trips win, max drawdown 0.019. Each change was tested alone
+//    first and only kept when it improved both the dev score and the chunk median.
 
 import type { Batch, BotState, OrderInput, Pubkey } from './vendor/makefun-bot.ts';
 
@@ -91,20 +99,20 @@ export interface Params {
 
 export const DEFAULT_PARAMS: Params = {
   window: 30,
-  minBuyers: 3,
+  minBuyers: 2,
   minNetSol: 1,
   minRqSol: 10,
   maxRqSol: 30,
   minUp: 0.1,
   maxUp: 10,
   minAge: 0,
-  maxAge: 10,
+  maxAge: 60,
   maxSellShare: 1,
   maxBuyers: 3,
   maxDevBuySol: 0,
-  stakeSol: 0.5,
-  firstSol: 0.05,
-  addSol: 0.1,
+  stakeSol: 0.75,
+  firstSol: 0.1,
+  addSol: 0.15,
   addStep: 0,
   addIfUp: -1,
   addNetSol: 0,
@@ -123,7 +131,7 @@ export const DEFAULT_PARAMS: Params = {
   exitOnDevSell: true,
   cooldown: 150,
   maxEntries: 1,
-  maxExposureSol: 3,
+  maxExposureSol: 4,
   probeSol: 0.012,
   probeTarget: 30,
   probeSlots: 2,
